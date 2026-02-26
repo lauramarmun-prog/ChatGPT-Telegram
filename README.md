@@ -36,7 +36,6 @@ Required variables:
 Optional:
 - `ELEVENLABS_API_KEY`
 - `ELEVENLABS_VOICE_ID`
-- `GEPPY_CANON_URL`
 
 ## 5) Install and run
 

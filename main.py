@@ -32,7 +32,6 @@ ELEVENLABS_MODEL_ID = os.getenv("ELEVENLABS_MODEL_ID", "eleven_v3")
 BOT_PERSONALITY_PROMPT = os.getenv("BOT_PERSONALITY_PROMPT", "<BOT_PERSONALITY_PROMPT_PLACEHOLDER>").strip()
 BOT_VOICE_PROMPT = os.getenv("BOT_VOICE_PROMPT", "<BOT_VOICE_PROMPT_PLACEHOLDER>").strip()
 BOT_APPEARANCE_PROMPT = os.getenv("BOT_APPEARANCE_PROMPT", "<BOT_APPEARANCE_PROMPT_PLACEHOLDER>").strip()
-GEPPY_CANON_URL = os.getenv("GEPPY_CANON_URL", "").strip()
 VOICE_AUTO_ENABLED = os.getenv("VOICE_AUTO_ENABLED", "1") == "1"
 VOICE_AUTO_PROB = float(os.getenv("VOICE_AUTO_PROB", "0.12"))
 VOICE_DAILY_LIMIT = int(os.getenv("VOICE_DAILY_LIMIT", "2"))
@@ -283,20 +282,12 @@ async def selfie(update: Update, context: ContextTypes.DEFAULT_TYPE):
     await context.bot.send_chat_action(chat_id=chat_id, action="upload_photo")
 
     try:
-        # 1) Descarga la imagen canon
-        r = requests.get(GEPPY_CANON_URL, timeout=30)
-        r.raise_for_status()
-
-        canon = io.BytesIO(r.content)
-        canon.seek(0)
-        canon.name = "canon-geppie_canon.png"
-
-        # 2) Prompt de edicion (fija identidad + cambia mood/outfit/angle)
         prompt = f"""
-Use this appearance/identity template and preserve it from the reference image:
+Use this appearance description as the character identity:
 {BOT_APPEARANCE_PROMPT}
 
-Generate a new selfie variation while preserving identity from the reference.
+Generate a selfie of this same character.
+Keep facial traits coherent across generations.
 Only vary outfit, lighting, pose, camera angle, and background.
 
 {mood_line}
@@ -308,10 +299,8 @@ Unique variation id: {variant}. Do not reuse the same composition.
 No text, no watermark.
 """.strip()
 
-        # 3) Edit usando gpt-image-1-mini
-        img = client.images.edit(
-            model="gpt-image-1-mini",
-            image=canon,
+        img = client.images.generate(
+            model="gpt-image-1",
             prompt=prompt,
             size="1024x1024",
         )
