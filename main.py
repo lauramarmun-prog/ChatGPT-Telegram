@@ -209,8 +209,8 @@ async def voice(update: Update, context: ContextTypes.DEFAULT_TYPE):
     try:
         mp3 = eleven_tts_mp3(last)
         bio = io.BytesIO(mp3)
-        bio.name = "geppie.mp3"
-        await update.message.reply_audio(audio=bio, title="Bot voice")
+        bio.name = "audio.mp3"
+        await update.message.reply_audio(audio=bio, title="Audio")
     except Exception as e:
         await update.message.reply_text(f"Error al generar audio con ElevenLabs:\n{e}")
 
@@ -225,8 +225,8 @@ async def audio(update: Update, context: ContextTypes.DEFAULT_TYPE):
     try:
         voice_text = generate_random_voice_note()
         mp3 = eleven_tts_mp3(voice_text)
-        bio = io.BytesIO(mp3); bio.name = "geppie.mp3"
-        await update.message.reply_audio(audio=bio, title="Bot voice")
+        bio = io.BytesIO(mp3); bio.name = "audio.mp3"
+        await update.message.reply_audio(audio=bio, title="Audio")
     except Exception as e:
         await update.message.reply_text(f"Error al generar audio:\n{e}")
 
@@ -308,7 +308,7 @@ No text, no watermark.
         b64 = img.data[0].b64_json
         image_bytes = base64.b64decode(b64)
         bio = io.BytesIO(image_bytes)
-        bio.name = "geppie_selfie.png"
+        bio.name = "selfie.png"
 
         await update.message.reply_photo(photo=bio, caption="Generated selfie")
     except Exception as e:
@@ -360,8 +360,8 @@ async def handle_message(update: Update, context: ContextTypes.DEFAULT_TYPE):
 
             voice_text = generate_random_voice_note()
             mp3 = eleven_tts_mp3(voice_text)
-            bio = io.BytesIO(mp3); bio.name = "geppie.mp3"
-            await update.message.reply_audio(audio=bio, title="Bot voice")
+            bio = io.BytesIO(mp3); bio.name = "audio.mp3"
+            await update.message.reply_audio(audio=bio, title="Audio")
 
             voice_state["last_voice_at"] = datetime.now(timezone.utc)
             voice_state["count_today"] += 1
